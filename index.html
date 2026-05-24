@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ÉlectroPro Moselle – Électricien Certifié</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --volt: #F5E642;
+  --volt-dim: #C9BC1A;
+  --volt-glow: rgba(245,230,66,0.18);
+  --ink: #080B0F;
+  --deep: #0D1117;
+  --panel: #111620;
+  --card: #161C28;
+  --line: rgba(245,230,66,0.12);
+  --muted: #6B7A95;
+  --light: #C8D0E0;
+  --white: #EEF1F8;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--ink);
+  color: var(--light);
+  overflow-x: hidden;
+}
+
+/* ── CIRCUIT BACKGROUND ── */
+.circuit-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.04;
+  background-image:
+    linear-gradient(var(--volt) 1px, transparent 1px),
+    linear-gradient(90deg, var(--volt) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.circuit-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, transparent 40%, var(--ink) 100%);
+}
+
+/* ── VOLTAGE LINE ANIMATION ── */
+@keyframes voltPulse {
+  0%,100% { opacity:0; transform:scaleX(0); }
+  40%,60% { opacity:1; transform:scaleX(1); }
+}
+@keyframes blink {
+  0%,100% { opacity:1; }
+  50% { opacity:0.2; }
+}
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(36px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+@keyframes glowPulse {
+  0%,100% { box-shadow: 0 0 20px var(--volt-glow); }
+  50%     { box-shadow: 0 0 50px rgba(245,230,66,0.35), 0 0 100px rgba(245,230,66,0.15); }
+}
+@keyframes scanline {
+  0%   { top: -4px; }
+  100% { top: 100%; }
+}
+@keyframes ticker {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ── NAVBAR ── */
+nav {
+  position: fixed;
+  top: 0; width: 100%;
+  z-index: 1000;
+  padding: 22px 64px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.4s;
+}
+nav.scrolled {
+  background: rgba(8,11,15,0.96);
+  padding: 14px 64px;
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+.logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+.logo-bolt {
+  width: 36px; height: 36px;
+  background: var(--volt);
+  clip-path: polygon(60% 0%, 100% 0%, 40% 50%, 80% 50%, 0% 100%, 30% 55%, 0% 55%);
+  animation: glowPulse 3s ease-in-out infinite;
+  flex-shrink: 0;
+}
+.logo-text {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  letter-spacing: 3px;
+  color: var(--white);
+  line-height: 1;
+}
+.logo-text span { color: var(--volt); }
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  list-style: none;
+}
+.nav-links a {
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 400;
+  transition: color 0.3s;
+  position: relative;
+}
+.nav-links a:hover { color: var(--volt); }
+.nav-emergency {
+  background: var(--volt);
+  color: var(--ink) !important;
+  padding: 10px 22px;
+  font-weight: 600 !important;
+  letter-spacing: 1px !important;
+  font-size: 12px !important;
+  clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+  transition: all 0.3s !important;
+}
+.nav-emergency:hover {
+  background: var(--white) !important;
+  color: var(--ink) !important;
+}
+
+/* ── URGENCE TICKER ── */
+.ticker {
+  background: var(--volt);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 8px 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 999;
+}
+.ticker-inner {
+  display: flex;
+  white-space: nowrap;
+  animation: ticker 30s linear infinite;
+  width: max-content;
+}
+.ticker-item {
+  padding: 0 60px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ticker-item::before { content: '⚡'; }
+
+/* ── HERO ── */
+#hero {
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  padding-top: 100px;
+}
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.hero-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.18;
+  filter: saturate(0.3) contrast(1.4);
+}
+.hero-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: 
+    linear-gradient(to right, rgba(8,11,15,1) 35%, rgba(8,11,15,0.4) 70%, rgba(8,11,15,0.1) 100%),
+    linear-gradient(to top, var(--ink) 0%, transparent 40%);
+}
+/* Scanline effect */
+.hero-bg::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(to right, transparent, var(--volt-glow), transparent);
+  z-index: 2;
+  animation: scanline 8s linear infinite;
+}
+.hero-content {
+  position: relative;
+  z-index: 2;
+  padding: 0 64px;
+  max-width: 760px;
+}
+.hero-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(245,230,66,0.07);
+  border: 1px solid var(--line);
+  padding: 8px 18px;
+  margin-bottom: 32px;
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--volt);
+  font-weight: 500;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.3s forwards;
+}
+.status-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: #4ADE80;
+  box-shadow: 0 0 8px #4ADE80;
+  animation: blink 1.5s ease-in-out infinite;
+  flex-shrink: 0;
+}
+.hero-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(72px, 9vw, 130px);
+  line-height: 0.9;
+  letter-spacing: 2px;
+  color: var(--white);
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.6s forwards;
+}
+.hero-title .volt { 
+  color: var(--volt);
+  text-shadow: 0 0 40px rgba(245,230,66,0.4);
+}
+.hero-sub {
+  font-size: 15px;
+  font-weight: 300;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-top: 24px;
+  max-width: 460px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 0.9s forwards;
+}
+.hero-badges {
+  display: flex;
+  gap: 16px;
+  margin-top: 36px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 1.1s forwards;
+  flex-wrap: wrap;
+}
+.badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  padding: 8px 16px;
+  border: 1px solid rgba(107,122,149,0.25);
+  letter-spacing: 0.5px;
+}
+.badge .bi { color: var(--volt); font-size: 14px; }
+.hero-ctas {
+  display: flex;
+  gap: 16px;
+  margin-top: 44px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease 1.3s forwards;
+}
+.btn-volt {
+  background: var(--volt);
+  color: var(--ink);
+  padding: 16px 36px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.btn-volt::before {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: rgba(255,255,255,0.25);
+  transition: left 0.3s;
+}
+.btn-volt:hover::before { left: 100%; }
+.btn-volt:hover { background: var(--white); }
+.btn-ghost {
+  background: transparent;
+  color: var(--light);
+  padding: 16px 36px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 400;
+  border: 1px solid rgba(200,208,224,0.2);
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.3s;
+}
+.btn-ghost:hover {
+  border-color: var(--volt);
+  color: var(--volt);
+}
+
+/* ── STATS BAR ── */
+.stats-strip {
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  position: relative;
+  z-index: 1;
+}
+.stat-block {
+  padding: 44px 40px;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: all 0.6s ease;
+}
+.stat-block:last-child { border-right: none; }
+.stat-block.visible { opacity:1; transform:translateY(0); }
+.stat-n {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 58px;
+  color: var(--volt);
+  line-height: 1;
+  letter-spacing: 2px;
+  text-shadow: 0 0 30px rgba(245,230,66,0.3);
+}
+.stat-l {
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 300;
+  text-align: center;
+}
+
+/* ── SECTIONS ── */
+section { padding: 120px 64px; position: relative; z-index: 1; }
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: var(--volt);
+  font-weight: 500;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.eyebrow::before {
+  content: '';
+  width: 28px; height: 1px;
+  background: var(--volt);
+  flex-shrink: 0;
+}
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(44px, 5vw, 72px);
+  line-height: 0.95;
+  letter-spacing: 2px;
+  color: var(--white);
+}
+.section-title .volt { color: var(--volt); }
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity:1; transform:translateY(0); }
+
+/* ── SERVICES ── */
+#services { background: var(--deep); }
+.services-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: end;
+  margin-bottom: 72px;
+}
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--line);
+}
+.svc-card {
+  background: var(--card);
+  padding: 44px 32px;
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+  transition: background 0.4s;
+}
+.svc-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--volt);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.4s ease;
+}
+.svc-card:hover { background: #1A2235; }
+.svc-card:hover::before { transform: scaleX(1); }
+.svc-number {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 72px;
+  color: rgba(245,230,66,0.05);
+  line-height: 1;
+  position: absolute;
+  top: 10px;
+  right: 20px;
+  letter-spacing: 0;
+  transition: color 0.4s;
+}
+.svc-card:hover .svc-number { color: rgba(245,230,66,0.1); }
+.svc-icon {
+  font-size: 32px;
+  margin-bottom: 20px;
+  display: block;
+  filter: drop-shadow(0 0 8px rgba(245,230,66,0.3));
+}
+.svc-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  letter-spacing: 1px;
+  color: var(--white);
+  margin-bottom: 12px;
+}
+.svc-desc {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.7;
+  font-weight: 300;
+}
+.svc-more {
+  margin-top: 20px;
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--volt);
+  font-weight: 500;
+  opacity: 0;
+  transform: translateX(-8px);
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.svc-card:hover .svc-more { opacity:1; transform:translateX(0); }
+
+/* ── URGENCE BAND ── */
+.urgence-band {
+  background: var(--volt);
+  padding: 60px 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+.urgence-band::before {
+  content: '24/7';
+  position: absolute;
+  right: -20px;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 260px;
+  color: rgba(0,0,0,0.06);
+  line-height: 1;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  letter-spacing: -10px;
+}
+.urgence-left { flex: 1; }
+.urgence-tag {
+  font-size: 11px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: rgba(0,0,0,0.5);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.urgence-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(40px, 4.5vw, 62px);
+  color: var(--ink);
+  letter-spacing: 2px;
+  line-height: 1;
+}
+.urgence-sub {
+  font-size: 14px;
+  color: rgba(8,11,15,0.6);
+  font-weight: 300;
+  margin-top: 10px;
+}
+.urgence-tel {
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.urgence-tel-label {
+  font-size: 11px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(8,11,15,0.55);
+  font-weight: 500;
+  margin-bottom: 4px;
+}
+.urgence-tel-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(42px, 4vw, 62px);
+  color: var(--ink);
+  letter-spacing: 3px;
+  line-height: 1;
+  transition: opacity 0.3s;
+}
+.urgence-tel:hover .urgence-tel-num { opacity: 0.7; }
+.urgence-tel-note { font-size: 12px; color: rgba(8,11,15,0.5); font-weight:300; margin-top:4px; }
+
+/* ── RÉALISATIONS ── */
+#realisations { background: var(--ink); }
+.real-intro {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 60px;
+}
+.real-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: 280px 280px;
+  gap: 4px;
+}
+.real-item {
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+}
+.real-item:nth-child(1) { grid-column: span 5; }
+.real-item:nth-child(2) { grid-column: span 4; }
+.real-item:nth-child(3) { grid-column: span 3; }
+.real-item:nth-child(4) { grid-column: span 3; }
+.real-item:nth-child(5) { grid-column: span 5; }
+.real-item:nth-child(6) { grid-column: span 4; }
+.real-item img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.7s ease, filter 0.5s ease;
+  filter: saturate(0.6) brightness(0.8);
+}
+.real-item:hover img {
+  transform: scale(1.06);
+  filter: saturate(1) brightness(0.7);
+}
+.real-label {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 24px 18px 16px;
+  background: linear-gradient(to top, rgba(8,11,15,0.9), transparent);
+  color: var(--white);
+  font-size: 11px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 400;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: all 0.4s;
+}
+.real-label::before { content: '⚡ '; color: var(--volt); }
+.real-item:hover .real-label { opacity:1; transform:translateY(0); }
+
+/* ── TARIFS ── */
+#tarifs { background: var(--deep); }
+.tarifs-intro {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: end;
+  margin-bottom: 60px;
+}
+.tarifs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--line);
+  margin-bottom: 32px;
+}
+.tarif-block {
+  background: var(--card);
+  padding: 52px 40px;
+  position: relative;
+  transition: background 0.4s;
+}
+.tarif-block.hot {
+  background: #161E30;
+  border-top: 2px solid var(--volt);
+}
+.tarif-block:not(.hot):hover { background: #161C2A; }
+.tarif-flag {
+  position: absolute;
+  top: 20px; right: 20px;
+  background: var(--volt);
+  color: var(--ink);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  font-weight: 700;
+  clip-path: polygon(4px 0%, 100% 0%, calc(100% - 4px) 100%, 0% 100%);
+}
+.tarif-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  letter-spacing: 2px;
+  color: var(--white);
+  margin-bottom: 6px;
+}
+.tarif-sub { font-size: 12px; color: var(--muted); font-weight:300; margin-bottom:32px; letter-spacing:0.5px; }
+.tarif-price {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 54px;
+  color: var(--volt);
+  letter-spacing: 2px;
+  line-height: 1;
+  text-shadow: 0 0 20px rgba(245,230,66,0.25);
+}
+.tarif-unit { font-size: 12px; color: var(--muted); font-weight:300; margin-bottom:40px; letter-spacing:0.5px; }
+.tarif-items { list-style: none; margin-bottom: 40px; }
+.tarif-items li {
+  font-size: 13px;
+  color: var(--muted);
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 300;
+}
+.tarif-items li::before { content: '→'; color: var(--volt); font-size: 12px; flex-shrink: 0; }
+.tarif-note {
+  background: rgba(245,230,66,0.05);
+  border: 1px solid var(--line);
+  padding: 20px 28px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.tarif-note-icon { font-size: 28px; flex-shrink:0; }
+.tarif-note-text { font-size:13px; color:var(--muted); font-weight:300; line-height:1.6; }
+.tarif-note-text strong { color: var(--light); font-weight: 500; }
+
+/* ── CERTIFICATIONS ── */
+.certifs {
+  background: var(--panel);
+  padding: 48px 64px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 60px;
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+}
+.certifs-label {
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.certifs-list {
+  display: flex;
+  gap: 40px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.certif-badge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 24px;
+  border: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--light);
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  transition: border-color 0.3s;
+}
+.certif-badge:hover { border-color: var(--volt); }
+.certif-badge span { font-size: 22px; }
+
+/* ── AVIS ── */
+#avis { background: var(--ink); overflow: hidden; }
+.avis-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 60px;
+}
+.google-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 28px 36px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.g-score {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 62px;
+  color: var(--volt);
+  letter-spacing: 2px;
+  line-height: 1;
+  text-shadow: 0 0 24px rgba(245,230,66,0.25);
+}
+.g-stars { font-size: 18px; color: #FFB800; letter-spacing: 3px; margin:4px 0; }
+.g-count { font-size: 12px; color: var(--muted); font-weight:300; letter-spacing:1px; }
+.g-logo { font-size: 12px; color: var(--muted); margin-top:4px; font-weight:300; }
+.reviews-scroll {
+  display: flex;
+  gap: 20px;
+  animation: ticker 48s linear infinite;
+  width: max-content;
+}
+.reviews-scroll:hover { animation-play-state: paused; }
+.reviews-overflow { overflow: hidden; }
+.rv-card {
+  width: 360px;
+  background: var(--card);
+  padding: 32px;
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+  transition: border-color 0.3s;
+  position: relative;
+}
+.rv-card:hover { border-color: rgba(245,230,66,0.25); }
+.rv-card::before {
+  content: '"';
+  position: absolute;
+  top: 12px; right: 20px;
+  font-size: 72px;
+  color: rgba(245,230,66,0.06);
+  font-family: 'Bebas Neue', sans-serif;
+  line-height: 1;
+}
+.rv-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.rv-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 18px;
+  color: var(--volt);
+  flex-shrink: 0;
+}
+.rv-name { font-size: 14px; font-weight: 500; color: var(--white); }
+.rv-date { font-size: 11px; color: var(--muted); font-weight: 300; }
+.rv-stars { font-size: 13px; color: #FFB800; margin-bottom: 14px; letter-spacing: 2px; }
+.rv-text { font-size: 13px; color: var(--muted); line-height: 1.7; font-weight: 300; font-style: italic; }
+
+/* ── ZONES ── */
+#zones { background: var(--deep); }
+.zones-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 80px;
+  align-items: start;
+  margin-top: 60px;
+}
+.zones-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+}
+.zone-row {
+  padding: 16px 0;
+  border-bottom: 1px solid rgba(245,230,66,0.07);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 300;
+  transition: color 0.3s;
+  cursor: default;
+}
+.zone-row:hover { color: var(--volt); }
+.zone-arrow { font-size: 10px; color: var(--volt); opacity: 0.4; transition: opacity 0.3s; }
+.zone-row:hover .zone-arrow { opacity: 1; }
+.zones-info {
+  margin-top: 36px;
+  padding: 24px 28px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--volt);
+}
+.zones-info-title { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--volt); margin-bottom: 8px; }
+.zones-info-text { font-size: 13px; color: var(--muted); font-weight: 300; line-height: 1.7; }
+.map-wrap { position: relative; }
+.map-frame {
+  width: 100%;
+  height: 500px;
+  border: 0;
+  display: block;
+  filter: grayscale(90%) invert(0.9) contrast(0.9) brightness(0.4);
+  transition: filter 0.5s;
+}
+.map-frame:hover { filter: grayscale(60%) invert(0.8) brightness(0.5); }
+.map-badge {
+  position: absolute;
+  top: 16px; left: 16px;
+  background: rgba(8,11,15,0.92);
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--volt);
+  padding: 14px 18px;
+  backdrop-filter: blur(8px);
+}
+.map-badge-top { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--volt); margin-bottom: 4px; }
+.map-badge-bot { font-size: 12px; color: var(--muted); font-weight: 300; }
+
+/* ── CONTACT ── */
+#contact { background: var(--ink); }
+.contact-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 100px;
+  margin-top: 60px;
+}
+.contact-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  padding: 28px 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  margin-bottom: 20px;
+  transition: border-color 0.3s;
+}
+.contact-card:hover { border-color: rgba(245,230,66,0.25); }
+.cc-icon {
+  width: 44px; height: 44px;
+  background: rgba(245,230,66,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+}
+.cc-label { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--volt); margin-bottom: 5px; }
+.cc-val { font-size: 14px; color: var(--white); font-weight: 300; }
+.cc-val a { color: inherit; text-decoration: none; transition: color 0.3s; }
+.cc-val a:hover { color: var(--volt); }
+/* Form */
+.fg { margin-bottom: 24px; }
+.fg label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+  font-weight: 400;
+}
+.fg input, .fg select, .fg textarea {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-bottom: 1px solid rgba(245,230,66,0.2);
+  padding: 14px 16px;
+  color: var(--white);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 300;
+  outline: none;
+  transition: border-color 0.3s, background 0.3s;
+  -webkit-appearance: none;
+}
+.fg select { cursor: pointer; }
+.fg select option { background: var(--card); }
+.fg input:focus, .fg select:focus, .fg textarea:focus {
+  border-color: var(--volt);
+  background: rgba(245,230,66,0.03);
+}
+.fg textarea { resize: none; height: 100px; line-height: 1.6; }
+.fg-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.urgence-check {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-bottom: 24px;
+}
+.urgence-check:hover { border-color: rgba(245,230,66,0.3); }
+.urgence-check input[type="checkbox"] { accent-color: var(--volt); width: 16px; height: 16px; cursor: pointer; }
+.urgence-check-label { font-size: 13px; color: var(--light); font-weight: 300; }
+.urgence-check-label strong { color: var(--volt); }
+
+/* ── SOCIAL FLOAT ── */
+.social-float {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 500;
+}
+.sf-btn {
+  width: 48px; height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-size: 19px;
+  transition: all 0.3s;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  position: relative;
+}
+.sf-label {
+  position: absolute;
+  right: 58px;
+  white-space: nowrap;
+  font-size: 11px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--light);
+  padding: 6px 12px;
+  opacity: 0;
+  transform: translateX(8px);
+  transition: all 0.3s;
+  pointer-events: none;
+  letter-spacing: 1px;
+}
+.sf-btn:hover .sf-label { opacity:1; transform:translateX(0); }
+.sf-wa { background: #25D366; clip-path: polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%); }
+.sf-wa:hover { transform: scale(1.1); }
+.sf-fb { background: #1877F2; clip-path: polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%); }
+.sf-fb:hover { transform: scale(1.1); }
+.sf-ig { background: linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); clip-path: polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%); }
+.sf-ig:hover { transform: scale(1.1); }
+
+/* ── FOOTER ── */
+footer {
+  background: #05070A;
+  border-top: 1px solid var(--line);
+  padding: 64px;
+}
+.foot-grid {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr 1fr 1fr;
+  gap: 60px;
+  margin-bottom: 60px;
+}
+.foot-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.foot-bolt {
+  width: 28px; height: 28px;
+  background: var(--volt);
+  clip-path: polygon(60% 0%, 100% 0%, 40% 50%, 80% 50%, 0% 100%, 30% 55%, 0% 55%);
+  flex-shrink: 0;
+}
+.foot-brand {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  letter-spacing: 3px;
+  color: var(--white);
+}
+.foot-brand span { color: var(--volt); }
+.foot-about { font-size: 13px; color: var(--muted); font-weight: 300; line-height: 1.8; margin-bottom: 24px; }
+.foot-social { display: flex; gap: 12px; }
+.foot-social a {
+  width: 36px; height: 36px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 15px;
+  transition: all 0.3s;
+  clip-path: polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);
+}
+.foot-social a:hover { background: var(--volt); color: var(--ink); border-color: var(--volt); }
+.foot-col h4 {
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--volt);
+  margin-bottom: 24px;
+  font-weight: 500;
+}
+.foot-col ul { list-style: none; }
+.foot-col ul li { margin-bottom: 12px; }
+.foot-col ul li a {
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 300;
+  transition: color 0.3s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.foot-col ul li a::before { content:'→'; font-size: 10px; color: var(--volt); opacity: 0.5; }
+.foot-col ul li a:hover { color: var(--volt); }
+.foot-bottom {
+  border-top: 1px solid var(--line);
+  padding-top: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.foot-copy { font-size: 11px; color: rgba(107,122,149,0.5); font-weight: 300; }
+.foot-links a {
+  font-size: 11px;
+  color: rgba(107,122,149,0.5);
+  text-decoration: none;
+  margin-left: 24px;
+  transition: color 0.3s;
+}
+.foot-links a:hover { color: var(--volt); }
+</style>
+</head>
+<body>
+
+<!-- CIRCUIT BACKGROUND -->
+<div class="circuit-bg"></div>
+
+<!-- SOCIAL FLOAT -->
+<div class="social-float">
+  <a href="https://wa.me/33612345678" class="sf-btn sf-wa" target="_blank">
+    <span class="sf-label">WhatsApp Urgence</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  </a>
+  <a href="https://facebook.com" class="sf-btn sf-fb" target="_blank">
+    <span class="sf-label">Facebook</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+  </a>
+  <a href="https://instagram.com" class="sf-btn sf-ig" target="_blank">
+    <span class="sf-label">Instagram</span>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+  </a>
+</div>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">Intervention urgence 24h/24 — 7j/7</span>
+    <span class="ticker-item">Devis gratuit sous 24h</span>
+    <span class="ticker-item">Certifié Qualifelec &amp; RGE</span>
+    <span class="ticker-item">Garantie décennale incluse</span>
+    <span class="ticker-item">Dépannage &lt; 2h en Moselle</span>
+    <span class="ticker-item">Intervention urgence 24h/24 — 7j/7</span>
+    <span class="ticker-item">Devis gratuit sous 24h</span>
+    <span class="ticker-item">Certifié Qualifelec &amp; RGE</span>
+    <span class="ticker-item">Garantie décennale incluse</span>
+    <span class="ticker-item">Dépannage &lt; 2h en Moselle</span>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a class="logo-wrap" href="#">
+    <div class="logo-bolt"></div>
+    <div class="logo-text">ÉLECTRO<span>PRO</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#realisations">Réalisations</a></li>
+    <li><a href="#tarifs">Tarifs</a></li>
+    <li><a href="#avis">Avis</a></li>
+    <li><a href="#zones">Zones</a></li>
+    <li><a href="tel:+33387123456" class="nav-emergency">⚡ Urgence</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg">
+    <img src="https://images.unsplash.com/photo-1621905251918-48416bd8575a?w=1800&q=85" alt="Électricien">
+  </div>
+  <div class="hero-content">
+    <div class="hero-status">
+      <div class="status-dot"></div>
+      Disponible maintenant — Dépannage 24h/24
+    </div>
+    <h1 class="hero-title">
+      VOTRE<br>
+      ÉLECTRICIEN<br>
+      <span class="volt">CERTIFIÉ</span>
+    </h1>
+    <p class="hero-sub">Installations, mises aux normes, dépannages d'urgence. Une équipe qualifiée Qualifelec intervient chez vous en moins de 2h en Moselle.</p>
+    <div class="hero-badges">
+      <div class="badge"><span class="bi">⚡</span> Qualifelec certifié</div>
+      <div class="badge"><span class="bi">🏠</span> RGE reconnu</div>
+      <div class="badge"><span class="bi">🕐</span> Intervention &lt; 2h</div>
+      <div class="badge"><span class="bi">⭐</span> 4.9/5 Google</div>
+    </div>
+    <div class="hero-ctas">
+      <a href="#contact" class="btn-volt">⚡ Devis gratuit</a>
+      <a href="tel:+33387123456" class="btn-ghost">📞 Urgence 24h/24</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stat-block"><span class="stat-n" data-target="1200">0</span><span class="stat-l">Chantiers réalisés</span></div>
+  <div class="stat-block"><span class="stat-n" data-target="18">0</span><span class="stat-l">Années d'expérience</span></div>
+  <div class="stat-block"><span class="stat-n">4.9</span><span class="stat-l">Note Google</span></div>
+  <div class="stat-block"><span class="stat-n">&lt;2h</span><span class="stat-l">Délai d'intervention</span></div>
+</div>
+
+<!-- CERTIFICATIONS -->
+<div class="certifs reveal">
+  <span class="certifs-label">Nos certifications</span>
+  <div class="certifs-list">
+    <div class="certif-badge"><span>🏅</span> Qualifelec</div>
+    <div class="certif-badge"><span>🌿</span> RGE — Reconnu Garant de l'Environnement</div>
+    <div class="certif-badge"><span>🔐</span> Habilitation électrique B2V BR BC</div>
+    <div class="certif-badge"><span>🏠</span> Consuel agréé</div>
+    <div class="certif-badge"><span>📋</span> NF C 15-100</div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="services-head">
+    <div class="reveal">
+      <div class="eyebrow">Ce que nous faisons</div>
+      <h2 class="section-title">NOS<br><span class="volt">PRESTATIONS</span></h2>
+    </div>
+    <p class="reveal" style="font-size:14px;color:var(--muted);font-weight:300;line-height:1.8;max-width:380px;">Du tableau électrique au système domotique complet, nous intervenons pour particuliers et professionnels avec le même niveau d'exigence.</p>
+  </div>
+  <div class="services-grid">
+    <div class="svc-card reveal">
+      <span class="svc-number">01</span>
+      <span class="svc-icon">🔌</span>
+      <div class="svc-name">Installation électrique</div>
+      <p class="svc-desc">Câblage neuf, pose de tableaux, prises, interrupteurs, éclairage. Conformité NF C 15-100 garantie.</p>
+      <div class="svc-more">En savoir plus →</div>
+    </div>
+    <div class="svc-card reveal">
+      <span class="svc-number">02</span>
+      <span class="svc-icon">⚡</span>
+      <div class="svc-name">Dépannage urgent</div>
+      <p class="svc-desc">Panne de courant, disjoncteur qui saute, court-circuit. Intervention en moins de 2h, 24h/24 et 7j/7.</p>
+      <div class="svc-more">En savoir plus →</div>
+    </div>
+    <div class="svc-card reveal">
+      <span class="svc-number">03</span>
+      <span class="svc-icon">📋</span>
+      <div class="svc-name">Mise aux normes</div>
+      <p class="svc-desc">Diagnostic et remise en conformité, rapport Consuel, remplacement de tableau vétuste, mise à la terre.</p>
+      <div class="svc-more">En savoir plus →</div>
+    </div>
+    <div class="svc-card reveal">
+      <span class="svc-number">04</span>
+      <span class="svc-icon">🏠</span>
+      <div class="svc-name">Domotique & Smart Home</div>
+      <p class="svc-desc">Installation Legrand, Schneider, Somfy. Volets roulants, éclairage connecté, alarme, interphone vidéo.</p>
+      <div class="svc-more">En savoir plus →</div>
+    </div>
+    <div class="svc-card reveal">
+      <span class="svc-number">05</span>
+      <span class="svc-icon">🔋</span>
+      <div class="svc-name">Borne de recharge VE</div>
+      <p class="svc-desc">Installation de bornes IRVE jusqu'à 22 kW, éligible aide ADVENIR. Pour particuliers et copropriétés.</p>
+      <div class="svc-more">En savoir plus →</div>
+    </div>
+    <div class="svc-card reveal">
+      <span class="svc-number">06</span>
+      <span class="svc-icon">☀️</span>
+      <div class="svc-name">Photovoltaïque & Énergie</div>
+      <p class="svc-desc">Pose de panneaux solaires, raccordement réseau, batteries, optimiseurs. Certifié RGE, aide MaPrimeRénov'.</p>
+      <div class="svc-more">En savoir plus →</div>
+    </div>
+    <div class="svc-card reveal">
+      <span class="svc-number">07</span>
+      <span class="svc-icon">💡</span>
+      <div class="svc-name">Éclairage LED & Design</div>
+      <p class="svc-desc">Spot encastré, bandeau LED, éclairage architectural, scènes lumineuses, détecteurs de présence.</p>
+      <div class="svc-more">En savoir plus →</div>
+    </div>
+    <div class="svc-card reveal">
+      <span class="svc-number">08</span>
+      <span class="svc-icon">🏢</span>
+      <div class="svc-name">Tertiaire & Industrie</div>
+      <p class="svc-desc">Armoires électriques, TGBT, câblage informatique, sécurité incendie, éclairage de sécurité (BAES).</p>
+      <div class="svc-more">En savoir plus →</div>
+    </div>
+  </div>
+</section>
+
+<!-- URGENCE BAND -->
+<div class="urgence-band reveal">
+  <div class="urgence-left">
+    <div class="urgence-tag">🚨 Service urgence</div>
+    <div class="urgence-title">PANNE DE COURANT ?<br>ON INTERVIENT EN 2H.</div>
+    <div class="urgence-sub">Disponible 24h/24, 7j/7 — week-ends et jours fériés inclus.</div>
+  </div>
+  <a href="tel:+33387123456" class="urgence-tel">
+    <span class="urgence-tel-label">Appel direct</span>
+    <span class="urgence-tel-num">03 87 12 34 56</span>
+    <span class="urgence-tel-note">Réponse immédiate</span>
+  </a>
+</div>
+
+<!-- RÉALISATIONS -->
+<section id="realisations">
+  <div class="real-intro reveal">
+    <div>
+      <div class="eyebrow">Portfolio</div>
+      <h2 class="section-title">NOS DERNIÈRES<br><span class="volt">RÉALISATIONS</span></h2>
+    </div>
+    <a href="#contact" class="btn-volt" style="font-size:11px;">Parler de mon projet</a>
+  </div>
+  <div class="real-grid">
+    <div class="real-item reveal">
+      <img src="https://images.unsplash.com/photo-1621905251918-48416bd8575a?w=800&q=80" alt="">
+      <div class="real-label">Tableau électrique — Metz</div>
+    </div>
+    <div class="real-item reveal">
+      <img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80" alt="">
+      <div class="real-label">Éclairage LED — Thionville</div>
+    </div>
+    <div class="real-item reveal">
+      <img src="https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?w=800&q=80" alt="">
+      <div class="real-label">Installation complète — Nancy</div>
+    </div>
+    <div class="real-item reveal">
+      <img src="https://images.unsplash.com/photo-1545259741-2ea3ebf61fa3?w=800&q=80" alt="">
+      <div class="real-label">Borne VE — Metz-Nord</div>
+    </div>
+    <div class="real-item reveal">
+      <img src="https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?w=800&q=80" alt="">
+      <div class="real-label">Photovoltaïque — Forbach</div>
+    </div>
+    <div class="real-item reveal">
+      <img src="https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?w=800&q=80" alt="">
+      <div class="real-label">Domotique — Sarreguemines</div>
+    </div>
+  </div>
+</section>
+
+<!-- TARIFS -->
+<section id="tarifs">
+  <div class="tarifs-intro">
+    <div class="reveal">
+      <div class="eyebrow">Investissement</div>
+      <h2 class="section-title">NOS<br><span class="volt">TARIFS</span></h2>
+    </div>
+    <p class="reveal" style="font-size:14px;color:var(--muted);font-weight:300;line-height:1.8;">Tarifs indicatifs hors fournitures. Chaque intervention est devisée précisément après visite ou échange téléphonique.</p>
+  </div>
+  <div class="tarifs-grid">
+    <div class="tarif-block reveal">
+      <div class="tarif-name">Dépannage</div>
+      <div class="tarif-sub">Intervention rapide</div>
+      <div class="tarif-price">dès 80€</div>
+      <div class="tarif-unit">/ heure · main-d'œuvre</div>
+      <ul class="tarif-items">
+        <li>Diagnostic panne</li>
+        <li>Remplacement disjoncteur</li>
+        <li>Réparation câblage</li>
+        <li>Prise / interrupteur défectueux</li>
+        <li>Déplacement inclus (20 km)</li>
+      </ul>
+      <a href="#contact" class="btn-ghost" style="font-size:11px;padding:14px 28px;display:inline-flex;gap:8px;">Demander un devis</a>
+    </div>
+    <div class="tarif-block hot reveal">
+      <div class="tarif-flag">Populaire</div>
+      <div class="tarif-name">Installation</div>
+      <div class="tarif-sub">Travaux neufs ou rénovation</div>
+      <div class="tarif-price">dès 120€</div>
+      <div class="tarif-unit">/ heure · pose et câblage</div>
+      <ul class="tarif-items">
+        <li>Tableau électrique complet</li>
+        <li>Câblage neuf NF C 15-100</li>
+        <li>Prises, interrupteurs, spots</li>
+        <li>Éclairage LED et connecté</li>
+        <li>Rapport Consuel inclus</li>
+        <li>Garantie décennale</li>
+      </ul>
+      <a href="#contact" class="btn-volt" style="font-size:11px;padding:14px 28px;display:inline-flex;gap:8px;">⚡ Devis gratuit</a>
+    </div>
+    <div class="tarif-block reveal">
+      <div class="tarif-name">Spécialisé</div>
+      <div class="tarif-sub">Borne VE · Solaire · Domotique</div>
+      <div class="tarif-price">Sur devis</div>
+      <div class="tarif-unit">Étude personnalisée</div>
+      <ul class="tarif-items">
+        <li>Borne recharge IRVE</li>
+        <li>Panneaux photovoltaïques</li>
+        <li>Système domotique complet</li>
+        <li>Tertiaire & industrie</li>
+        <li>Accompagnement aides État</li>
+        <li>Suivi de chantier dédié</li>
+      </ul>
+      <a href="#contact" class="btn-ghost" style="font-size:11px;padding:14px 28px;display:inline-flex;gap:8px;">Nous contacter</a>
+    </div>
+  </div>
+  <div class="tarif-note reveal">
+    <div class="tarif-note-icon">💡</div>
+    <div class="tarif-note-text"><strong>TVA à 5,5% applicable</strong> pour les travaux de rénovation énergétique dans les logements de plus de 2 ans. Éligible MaPrimeRénov', CEE et aide ADVENIR pour les bornes de recharge. Nous vous accompagnons dans toutes vos démarches.</div>
+  </div>
+</section>
+
+<!-- AVIS GOOGLE -->
+<section id="avis">
+  <div class="avis-top reveal">
+    <div>
+      <div class="eyebrow">Témoignages</div>
+      <h2 class="section-title">AVIS<br><span class="volt">CLIENTS</span></h2>
+    </div>
+    <div class="google-card">
+      <div>
+        <div class="g-score">4.9</div>
+        <div class="g-stars">★★★★★</div>
+        <div class="g-count">312 avis vérifiés</div>
+        <div class="g-logo">⬤ Google</div>
+      </div>
+    </div>
+  </div>
+  <div class="reviews-overflow">
+    <div class="reviews-scroll">
+      <div class="rv-card">
+        <div class="rv-head"><div class="rv-avatar">F</div><div><div class="rv-name">François D.</div><div class="rv-date">Il y a 1 semaine</div></div></div>
+        <div class="rv-stars">★★★★★</div>
+        <p class="rv-text">« Panne totale un dimanche soir. Intervention en moins d'1h30, problème résolu en 45 minutes. Tarif honnête, électricien professionnel et pédagogue. Je garde le numéro ! »</p>
+      </div>
+      <div class="rv-card">
+        <div class="rv-head"><div class="rv-avatar">N</div><div><div class="rv-name">Nathalie & Marc B.</div><div class="rv-date">Il y a 2 semaines</div></div></div>
+        <div class="rv-stars">★★★★★</div>
+        <p class="rv-text">« Tableau électrique entièrement refait dans notre maison des années 70. Travail soigné, propre, devis respecté à l'euro près. La maison est enfin conforme, un soulagement ! »</p>
+      </div>
+      <div class="rv-card">
+        <div class="rv-head"><div class="rv-avatar">K</div><div><div class="rv-name">Karim S.</div><div class="rv-date">Il y a 3 semaines</div></div></div>
+        <div class="rv-stars">★★★★★</div>
+        <p class="rv-text">« Installation d'une borne de recharge pour ma Tesla. Ils ont géré tout le dossier ADVENIR, je n'avais rien à faire. Installation rapide, parfaitement intégrée au garage. »</p>
+      </div>
+      <div class="rv-card">
+        <div class="rv-head"><div class="rv-avatar">C</div><div><div class="rv-name">Claire M.</div><div class="rv-date">Il y a 1 mois</div></div></div>
+        <div class="rv-stars">★★★★★</div>
+        <p class="rv-text">« Système domotique Legrand dans tout l'appartement. Éclairage scénique, volets connectés, tout fonctionne parfaitement depuis 6 mois. Service après-vente réactif aussi. »</p>
+      </div>
+      <div class="rv-card">
+        <div class="rv-head"><div class="rv-avatar">T</div><div><div class="rv-name">Thierry L.</div><div class="rv-date">Il y a 5 semaines</div></div></div>
+        <div class="rv-stars">★★★★★</div>
+        <p class="rv-text">« Panneaux photovoltaïques + batterie. ROI estimé en 7 ans, déjà 30% d'économies sur ma facture au premier trimestre. Équipe sérieuse, certifiée RGE, je recommande. »</p>
+      </div>
+      <div class="rv-card">
+        <div class="rv-head"><div class="rv-avatar">M</div><div><div class="rv-name">Mathieu P.</div><div class="rv-date">Il y a 2 mois</div></div></div>
+        <div class="rv-stars">★★★★★</div>
+        <p class="rv-text">« Intervention en urgence pour mon local commercial, problème sur armoire électrique. Rapide, efficace, prix correct pour une urgence. C'est mon électricien attitré depuis. »</p>
+      </div>
+      <!-- Clone -->
+      <div class="rv-card">
+        <div class="rv-head"><div class="rv-avatar">F</div><div><div class="rv-name">François D.</div><div class="rv-date">Il y a 1 semaine</div></div></div>
+        <div class="rv-stars">★★★★★</div>
+        <p class="rv-text">« Panne totale un dimanche soir. Intervention en moins d'1h30, problème résolu en 45 minutes. Tarif honnête, électricien professionnel et pédagogue. Je garde le numéro ! »</p>
+      </div>
+      <div class="rv-card">
+        <div class="rv-head"><div class="rv-avatar">N</div><div><div class="rv-name">Nathalie & Marc B.</div><div class="rv-date">Il y a 2 semaines</div></div></div>
+        <div class="rv-stars">★★★★★</div>
+        <p class="rv-text">« Tableau électrique entièrement refait dans notre maison des années 70. Travail soigné, propre, devis respecté à l'euro près. La maison est enfin conforme, un soulagement ! »</p>
+      </div>
+      <div class="rv-card">
+        <div class="rv-head"><div class="rv-avatar">K</div><div><div class="rv-name">Karim S.</div><div class="rv-date">Il y a 3 semaines</div></div></div>
+        <div class="rv-stars">★★★★★</div>
+        <p class="rv-text">« Installation d'une borne de recharge pour ma Tesla. Ils ont géré tout le dossier ADVENIR, je n'avais rien à faire. Installation rapide, parfaitement intégrée au garage. »</p>
+      </div>
+      <div class="rv-card">
+        <div class="rv-head"><div class="rv-avatar">C</div><div><div class="rv-name">Claire M.</div><div class="rv-date">Il y a 1 mois</div></div></div>
+        <div class="rv-stars">★★★★★</div>
+        <p class="rv-text">« Système domotique Legrand dans tout l'appartement. Éclairage scénique, volets connectés, tout fonctionne parfaitement depuis 6 mois. »</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ZONES -->
+<section id="zones">
+  <div class="reveal">
+    <div class="eyebrow">Périmètre d'action</div>
+    <h2 class="section-title">ZONES<br><span class="volt">D'INTERVENTION</span></h2>
+    <p style="margin-top:14px;font-size:14px;color:var(--muted);font-weight:300;max-width:500px;line-height:1.8;">Intervention en Moselle et départements limitrophes. Déplacement gratuit pour tout devis dans un rayon de 60 km.</p>
+  </div>
+  <div class="zones-layout">
+    <div>
+      <div class="zones-grid reveal">
+        <div class="zone-row"><span class="zone-arrow">→</span> Metz (57)</div>
+        <div class="zone-row"><span class="zone-arrow">→</span> Nancy (54)</div>
+        <div class="zone-row"><span class="zone-arrow">→</span> Thionville (57)</div>
+        <div class="zone-row"><span class="zone-arrow">→</span> Sarreguemines (57)</div>
+        <div class="zone-row"><span class="zone-arrow">→</span> Forbach (57)</div>
+        <div class="zone-row"><span class="zone-arrow">→</span> Sarrebourg (57)</div>
+        <div class="zone-row"><span class="zone-arrow">→</span> Hayange (57)</div>
+        <div class="zone-row"><span class="zone-arrow">→</span> Briey (54)</div>
+        <div class="zone-row"><span class="zone-arrow">→</span> Longwy (54)</div>
+        <div class="zone-row"><span class="zone-arrow">→</span> Yutz (57)</div>
+        <div class="zone-row"><span class="zone-arrow">→</span> Woippy (57)</div>
+        <div class="zone-row"><span class="zone-arrow">→</span> Montigny-lès-Metz</div>
+        <div class="zone-row"><span class="zone-arrow">→</span> Fameck (57)</div>
+        <div class="zone-row"><span class="zone-arrow">→</span> Uckange (57)</div>
+        <div class="zone-row"><span class="zone-arrow">→</span> Talange (57)</div>
+        <div class="zone-row"><span class="zone-arrow">→</span> Toute la Moselle</div>
+      </div>
+      <div class="zones-info reveal">
+        <div class="zones-info-title">⚡ Urgences — périmètre élargi</div>
+        <div class="zones-info-text">Pour les dépannages urgents, nous intervenons au-delà de notre zone habituelle. N'hésitez pas à appeler, même la nuit ou le week-end.</div>
+      </div>
+    </div>
+    <div class="map-wrap reveal">
+      <iframe
+        class="map-frame"
+        src="https://maps.google.com/maps?q=Metz,France&z=10&output=embed"
+        allowfullscreen loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade">
+      </iframe>
+      <div class="map-badge">
+        <div class="map-badge-top">⚡ Siège</div>
+        <div class="map-badge-bot">14 avenue de l'Électricité, 57000 Metz</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="reveal">
+    <div class="eyebrow">Parlons de votre projet</div>
+    <h2 class="section-title">DEVIS GRATUIT<br><span class="volt">SOUS 24H</span></h2>
+  </div>
+  <div class="contact-grid">
+    <div>
+      <div class="contact-card reveal">
+        <div class="cc-icon">⚡</div>
+        <div><div class="cc-label">Urgence 24h/24</div><div class="cc-val"><a href="tel:+33387123456">03 87 12 34 56</a></div></div>
+      </div>
+      <div class="contact-card reveal">
+        <div class="cc-icon">📱</div>
+        <div><div class="cc-label">WhatsApp</div><div class="cc-val"><a href="https://wa.me/33612345678">06 12 34 56 78</a></div></div>
+      </div>
+      <div class="contact-card reveal">
+        <div class="cc-icon">✉️</div>
+        <div><div class="cc-label">Email</div><div class="cc-val"><a href="mailto:contact@electropro-moselle.fr">contact@electropro-moselle.fr</a></div></div>
+      </div>
+      <div class="contact-card reveal">
+        <div class="cc-icon">📍</div>
+        <div><div class="cc-label">Adresse</div><div class="cc-val" style="font-size:13px;font-weight:300;color:var(--muted)">14 avenue de l'Électricité<br>57000 Metz</div></div>
+      </div>
+      <div class="contact-card reveal">
+        <div class="cc-icon">🕐</div>
+        <div><div class="cc-label">Horaires bureau</div><div class="cc-val" style="font-size:13px;font-weight:300;color:var(--muted);line-height:1.7">Lun–Ven : 7h30–18h00<br>Sam : 8h00–13h00<br><span style="color:var(--volt)">Urgences : 24h/24 – 7j/7</span></div></div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="fg-row">
+        <div class="fg"><label>Prénom</label><input type="text" placeholder="Jean"></div>
+        <div class="fg"><label>Nom</label><input type="text" placeholder="Dupont"></div>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>Téléphone</label><input type="tel" placeholder="06 00 00 00 00"></div>
+        <div class="fg"><label>Email</label><input type="email" placeholder="jean@email.fr"></div>
+      </div>
+      <div class="fg">
+        <label>Type de prestation</label>
+        <select>
+          <option value="" disabled selected>Choisissez votre besoin</option>
+          <option>Dépannage / Urgence</option>
+          <option>Installation électrique neuve</option>
+          <option>Mise aux normes NF C 15-100</option>
+          <option>Tableau électrique</option>
+          <option>Borne de recharge VE</option>
+          <option>Panneaux solaires / RGE</option>
+          <option>Domotique & Smart Home</option>
+          <option>Éclairage LED</option>
+          <option>Tertiaire / Industrie</option>
+          <option>Autre</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Ville d'intervention</label>
+        <input type="text" placeholder="Ex : Metz, Thionville, Nancy...">
+      </div>
+      <label class="urgence-check">
+        <input type="checkbox" id="urgCheck">
+        <span class="urgence-check-label">🚨 <strong>C'est urgent</strong> — je souhaite être rappelé dans l'heure</span>
+      </label>
+      <div class="fg">
+        <label>Description du problème</label>
+        <textarea placeholder="Décrivez brièvement la situation (panne, projet, superficie, type de logement...)"></textarea>
+      </div>
+      <div style="display:flex;align-items:center;gap:20px;margin-top:8px;">
+        <button class="btn-volt" onclick="
+          const u=document.getElementById('urgCheck').checked;
+          this.textContent=u?'⚡ Envoyé — Rappel sous 1h !':'✓ Envoyé — Réponse sous 24h';
+          this.style.background=u?'#FF6B35':'#4ADE80';
+          setTimeout(()=>{this.textContent='⚡ Envoyer ma demande';this.style.background='';},4000)
+        ">⚡ Envoyer ma demande</button>
+        <span style="font-size:11px;color:var(--muted);font-weight:300;">Réponse garantie sous 24h ouvrées</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-grid">
+    <div>
+      <div class="foot-logo">
+        <div class="foot-bolt"></div>
+        <div class="foot-brand">ÉLECTRO<span>PRO</span></div>
+      </div>
+      <p class="foot-about">Électricien certifié Qualifelec depuis 2006. Particuliers, professionnels et industriels en Moselle et Meurthe-et-Moselle. Disponible 24h/24 pour vos urgences.</p>
+      <div class="foot-social">
+        <a href="#" title="Facebook"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg></a>
+        <a href="#" title="Instagram"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg></a>
+        <a href="#" title="WhatsApp"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg></a>
+      </div>
+    </div>
+    <div class="foot-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#services">Installation électrique</a></li>
+        <li><a href="#services">Dépannage urgent</a></li>
+        <li><a href="#services">Mise aux normes</a></li>
+        <li><a href="#services">Borne de recharge VE</a></li>
+        <li><a href="#services">Photovoltaïque</a></li>
+        <li><a href="#services">Domotique</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h4>Entreprise</h4>
+      <ul>
+        <li><a href="#">Qui sommes-nous</a></li>
+        <li><a href="#realisations">Réalisations</a></li>
+        <li><a href="#avis">Avis clients</a></li>
+        <li><a href="#">Certifications</a></li>
+        <li><a href="#zones">Zones d'action</a></li>
+        <li><a href="#contact">Recrutement</a></li>
+      </ul>
+    </div>
+    <div class="foot-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="tel:+33387123456">03 87 12 34 56</a></li>
+        <li><a href="mailto:contact@electropro-moselle.fr">contact@electropro-moselle.fr</a></li>
+        <li><a href="#contact">Demander un devis</a></li>
+        <li><a href="#">14 av. de l'Électricité</a></li>
+        <li><a href="#">57000 Metz</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot-bottom">
+    <span class="foot-copy">© 2024 ÉlectroPro Moselle — SARL · SIRET 987 654 321 00014 · Qualifelec · RGE · Garantie décennale</span>
+    <div class="foot-links">
+      <a href="#">Mentions légales</a>
+      <a href="#">Confidentialité</a>
+      <a href="#">CGV</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Navbar scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // Reveal on scroll
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+  document.querySelectorAll('.reveal, .stat-block, .svc-card, .real-item, .tarif-block, .step').forEach(el => obs.observe(el));
+
+  // Stagger cards
+  document.querySelectorAll('.svc-card').forEach((el, i) => {
+    el.style.transitionDelay = `${(i % 4) * 0.08}s`;
+  });
+  document.querySelectorAll('.real-item').forEach((el, i) => {
+    el.style.transitionDelay = `${(i % 3) * 0.1}s`;
+  });
+  document.querySelectorAll('.stat-block').forEach((el, i) => {
+    el.style.transitionDelay = `${i * 0.12}s`;
+  });
+
+  // Counters
+  const cObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      const t = +el.dataset.target;
+      if (!t) return;
+      let v = 0;
+      const step = t / 55;
+      const timer = setInterval(() => {
+        v = Math.min(v + step, t);
+        el.textContent = Math.floor(v) + (t > 100 ? '+' : '');
+        if (v >= t) clearInterval(timer);
+      }, 22);
+      cObs.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('[data-target]').forEach(c => cObs.observe(c));
+
+  // Parallax hero
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    const hbg = document.querySelector('.hero-bg img');
+    if (hbg) hbg.style.transform = `translateY(${y * 0.3}px)`;
+  });
+</script>
+</body>
+</html>
